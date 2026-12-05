@@ -77,15 +77,7 @@ function containsAnswerLeak(
       return true;
     }
     const fencedBlocks = text.match(/```[\s\S]*?```/g);
-    if (fencedBlocks) {
-      for (const block of fencedBlocks) {
-        const lineCount = block.split('\n').filter((l) => l.trim().length > 0).length;
-        if (lineCount >= 5) {
-          return true;
-        }
-      }
-    }
-    return false;
+    return Boolean(fencedBlocks?.length);
   }
 
   if (problemId === 'custom_math') {
@@ -885,4 +877,3 @@ export async function processLearnerTurn(
     run.processing = false;
   }
 }
-

@@ -5,8 +5,16 @@ import type { InternalRunState, ProblemId, RunState } from './types.ts';
 const MAX_TURNS = 4;
 const MAX_HINTS = 3;
 const RUN_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
+const MAX_ACTIVE_RUNS = 5000;
 
 const runs = new Map<string, InternalRunState>();
+
+export class RunStoreCapacityError extends Error {
+  constructor() {
+    super('The tutoring service is temporarily at capacity. Please try again later.');
+    this.name = 'RunStoreCapacityError';
+  }
+}
 
 function pruneStaleRuns(): void {
   const cutoff = Date.now() - RUN_TTL_MS;
@@ -22,6 +30,10 @@ export function createRun(
   customProblemText?: string | null
 ): InternalRunState {
   pruneStaleRuns();
+  if (runs.size >= MAX_ACTIVE_RUNS) {
+    throw new RunStoreCapacityError();
+  }
+
   const now = Date.now();
   const runId = crypto.randomUUID();
   const normalizedProblem =

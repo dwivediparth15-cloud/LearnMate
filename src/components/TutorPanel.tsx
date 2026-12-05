@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -28,7 +36,10 @@ import type {
   TutorStatus,
   UnderstandingLevel,
 } from '../types';
-import { RobotFace3D } from './RobotFace3D';
+
+const RobotFace3D = lazy(() =>
+  import('./RobotFace3D').then((module) => ({ default: module.RobotFace3D }))
+);
 
 interface TutorPanelProps {
   runState: RunState | null;
@@ -359,11 +370,20 @@ export function TutorPanel({
         {/* 3D Robotic Face + Attempt Tracker Strip */}
         <div className="px-6 py-3.5 bg-[#0C0C12] border-b border-white/10 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
           <div className="sm:col-span-5">
-            <RobotFace3D
-              isThinking={isSubmitting}
-              runCompleted={runCompleted}
-              turnCount={turnCount}
-            />
+            <Suspense
+              fallback={
+                <div
+                  aria-hidden="true"
+                  className="w-full h-40 sm:h-44 rounded-2xl bg-[#0B0B11] border border-white/10"
+                />
+              }
+            >
+              <RobotFace3D
+                isThinking={isSubmitting}
+                runCompleted={runCompleted}
+                turnCount={turnCount}
+              />
+            </Suspense>
           </div>
 
           <div className="sm:col-span-7 space-y-2.5">
@@ -411,7 +431,13 @@ export function TutorPanel({
         </div>
 
         {/* Conversation Feed & Completion Panel */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+        <div
+          className="flex-1 overflow-y-auto px-6 py-5 space-y-5"
+          role="log"
+          aria-label="Tutor conversation"
+          aria-live="polite"
+          aria-relevant="additions"
+        >
           {isInitializing && !runState ? (
             <div className="flex items-center gap-2.5 text-sm text-slate-300 py-8 justify-center">
               <Loader2 className="w-4 h-4 animate-spin text-pink-400" aria-hidden="true" />

@@ -17,3 +17,15 @@ https://ai.studio/apps/bcda2c95-53c9-4958-8a09-3dd82df6ff44
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+## Validation
+
+- `npm run lint` runs the TypeScript check.
+- `npm test` runs the server-side model-output and API tests.
+- `npm run build` creates the production client bundle.
+
+The API limits run creation/reset to 20 requests per minute, tutor messages and
+solution reveals to 10 per minute, and state reads to 60 per minute per client
+IP. These limits and tutoring sessions are held in process memory. For
+multi-instance deployments, use a shared rate limiter and session store so
+limits and run state are consistent across instances.
