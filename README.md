@@ -29,3 +29,14 @@ solution reveals to 10 per minute, and state reads to 60 per minute per client
 IP. These limits and tutoring sessions are held in process memory. For
 multi-instance deployments, use a shared rate limiter and session store so
 limits and run state are consistent across instances.
+
+## Deploying on Vercel
+
+The `api/[...path].ts` function exposes the Express API at `/api/*`. Configure
+`GEMINI_API_KEY` in the Vercel project's server-side environment variables, then
+redeploy. Verify the deployment at `/api/health`; it should return
+`{"status":"ok","aiReady":true}`.
+
+Tutoring run state is currently held in memory. Serverless instances can restart
+or differ between requests, so reliable multi-instance Vercel usage requires
+moving run state to shared persistent storage.
